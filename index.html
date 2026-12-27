@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Radios de Sevilla</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Emisoras de Sevilla en directo: un dial que las recorre todas y quince accesos directos en noticias, música y clásicos. Suenan dentro de la propia app.">
+<meta name="theme-color" content="#f4b93a" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#23100c" media="(prefers-color-scheme:dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Radios">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main>
+  <section class="radio" aria-label="Reproductor">
+    <h1>Radios de Sevilla</h1>
+    <div class="dial">
+      <div class="tape" id="dial" role="slider" tabindex="0" aria-label="Dial, todas las emisoras" aria-valuemin="1">
+        <div class="strip" id="strip"><div class="scale"></div></div>
+      </div>
+      <i class="needle"></i>
+    </div>
+    <div class="now">
+      <div class="text">
+        <p id="name">Elige una emisora</p>
+        <p id="state" role="status" aria-live="polite">Desliza el dial o toca una tecla</p>
+      </div>
+      <button id="play" class="knob" aria-label="Escuchar"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="ico" d="M8 5v14l11-7z"/></svg></button>
+    </div>
+    <div class="extras">
+      <label for="sleep">Apagar en
+        <select id="sleep">
+          <option value="0">Sin apagado</option>
+          <option value="15">15 minutos</option>
+          <option value="30">30 minutos</option>
+          <option value="60">1 hora</option>
+          <option value="90">1 hora y media</option>
+        </select>
+      </label>
+      <label for="vol" id="volbox">Volumen <input id="vol" type="range" min="0" max="1" step="0.05" value="1"></label>
+    </div>
+  </section>
+  <section class="keys">
+    <div class="tabs" id="tabs" role="tablist" aria-label="Tipo de emisora"></div>
+    <div class="col" id="k0" role="tabpanel" aria-labelledby="t0"></div>
+    <div class="col" id="k1" role="tabpanel" aria-labelledby="t1" hidden></div>
+    <div class="col" id="k2" role="tabpanel" aria-labelledby="t2" hidden></div>
+  </section>
+  <p id="hint" hidden>Para tenerla como una app más: en Safari, pulsa Compartir y luego «Añadir a pantalla de inicio».</p>
+</main>
+<script src="emisoras.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
