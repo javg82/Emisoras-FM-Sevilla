@@ -1,7 +1,7 @@
 // Guarda la app para que abra al instante. El audio nunca pasa por aquí: siempre es directo.
-const V = "radios-2";
+const V = "radios-3";
 const FILES = ["./", "index.html", "app.css", "app.js", "emisoras.js", "hls.js", "manifest.webmanifest",
-  "icon-180.png", "icon-192.png", "icon-512.png",
+  "logo-180.png", "logo-192.png", "logo-512.png", "logo-maskable-512.png",
   "fonts/barlow-latin-400-normal.woff2", "fonts/barlow-latin-600-normal.woff2",
   "fonts/barlow-condensed-latin-600-normal.woff2", "fonts/barlow-condensed-latin-700-normal.woff2"];
 self.addEventListener("install", e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));

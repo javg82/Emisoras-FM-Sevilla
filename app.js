@@ -170,7 +170,7 @@ function meta() {
   const e = EMISORAS[cur];
   navigator.mediaSession.metadata = new MediaMetadata({
     title: e.nombre, artist: PESTANAS[e.tipo], album: "Radios de Sevilla",
-    artwork: [192, 512].map(n => ({ src: `icon-${n}.png`, sizes: `${n}x${n}`, type: "image/png" }))
+    artwork: [192, 512].map(n => ({ src: `logo-${n}.png`, sizes: `${n}x${n}`, type: "image/png" }))
   });
 }
 if ("mediaSession" in navigator) for (const [k, f] of [
