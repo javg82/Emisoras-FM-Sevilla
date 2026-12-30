@@ -1,0 +1,15 @@
+{
+  "name": "sanlucar-3d",
+  "private": true,
+  "type": "module",
+  "description": "Bajo de Guía y la desembocadura del Guadalquivir en 3D (Three.js), en un solo HTML sin conexión.",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

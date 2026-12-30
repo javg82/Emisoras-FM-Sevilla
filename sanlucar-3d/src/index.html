@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es" data-hora="dia">
+<head>
+<meta charset="utf-8">
+<title>Bajo de Guía en 3D</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Bajo de Guía, la desembocadura del Guadalquivir y Doñana en 3D, sobre ortofoto y cartografía reales.">
+<meta name="theme-color" content="#1c3a5e">
+<style>
+:root{--papel:#f5efe2;--tinta:#1c2f45;--suave:#5c6a78;--albero:#e2a32f;--linea:#1c2f4522;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+[data-hora=noche]{--papel:#101c2d;--tinta:#f0e6d0;--suave:#a9b3c0;--linea:#f0e6d02b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#9fbdd6;color:var(--tinta);font:500 15px/1.35 var(--sans);-webkit-tap-highlight-color:transparent}
+#lienzo{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;cursor:grab}
+#lienzo:active{cursor:grabbing}
+#carga{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:var(--papel);font:400 20px/1.4 var(--serif);z-index:5}
+header{position:fixed;left:max(16px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));pointer-events:none;color:#fff;text-shadow:0 1px 10px #0b1a2b99,0 0 2px #0b1a2b88}
+h1{margin:0;font:600 clamp(22px,3.4vw,32px)/1.05 var(--serif);letter-spacing:-.01em}
+header p{margin:3px 0 0;font-size:14px}
+.esquina{position:fixed;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));display:flex;gap:8px}
+.mandos{position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
+.mandos>*{pointer-events:auto}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+.ficha,.hora,.vistas button{background:var(--papel);color:var(--tinta);box-shadow:0 1px 2px #0b1a2b40,0 6px 20px #0b1a2b2e;transition:background .6s,color .6s}
+.ficha{min-width:44px;height:44px;padding:0 14px;border-radius:10px;font-weight:600}
+.ficha[aria-pressed=false]{color:var(--suave);text-decoration:line-through}
+.hora{display:flex;padding:4px;border-radius:14px}
+.hora button{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border-radius:10px;font-weight:600;transition:background .25s}
+.hora svg{width:22px;height:22px;flex:none}
+.hora button[aria-pressed=true]{background:var(--albero);color:#1c2230}
+.vistas{display:flex;gap:8px;max-width:100vw;overflow-x:auto;padding:4px 14px 6px;scrollbar-width:none}
+.vistas::-webkit-scrollbar{display:none}
+.vistas button{flex:none;height:44px;padding:0 14px;border-radius:10px;white-space:nowrap}
+.vistas button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--albero),0 1px 2px #0b1a2b40}
+button:focus-visible{outline:3px solid var(--albero);outline-offset:2px}
+#pista{color:#fff;font-size:14px;text-shadow:0 1px 8px #0b1a2bcc,0 0 2px #0b1a2b;transition:opacity .6s;text-align:center;padding:0 16px}
+#pista.fuera{opacity:0}
+#rotulos{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#rotulos[hidden]{display:none}
+#rotulos span{position:absolute;left:0;top:0;opacity:0;color:#fff;font:italic 500 15px/1.1 var(--serif);white-space:nowrap;text-shadow:0 0 3px #0b1a2bdd,0 1px 9px #0b1a2bcc;padding-bottom:4px}
+dialog{border:0;border-radius:14px;max-width:560px;width:calc(100% - 28px);max-height:calc(100dvh - 40px);overflow:auto;padding:22px 22px 18px;background:var(--papel);color:var(--tinta);font-weight:400}
+dialog::backdrop{background:#0b1a2b8c}
+dialog h2:focus{outline:none}dialog h2{margin:0 0 8px;font:600 24px/1.1 var(--serif)}dialog h3{margin:16px 0 4px;font-size:15px}dialog p,dialog ul{margin:0 0 8px}dialog ul{padding-left:18px}dialog li{margin:3px 0}
+dialog .ficha{margin-top:10px;background:var(--albero);color:#1c2230;box-shadow:none}
+@media(max-width:560px){.hora button{padding:0 13px}.vistas{width:100%}header{max-width:58vw}#rotulos span{font-size:14px}}
+@media(max-height:460px){.mandos{flex-direction:row;justify-content:center;gap:12px;flex-wrap:wrap}#pista{display:none}.hora button{min-height:40px}}
+</style>
+</head>
+<body>
+<canvas id="lienzo" tabindex="0" aria-label="Escena 3D de Bajo de Guía. Arrastra para girar, rueda o pellizco para acercar."></canvas>
+<div id="rotulos" aria-hidden="true"></div>
+<header><h1>Bajo de Guía</h1><p>Sanlúcar de Barrameda, con Doñana enfrente</p></header>
+<div class="esquina"><button class="ficha" id="ver-rotulos" aria-pressed="true">Rótulos</button><button class="ficha" id="abre-info" aria-label="Sobre esta escena">Datos</button></div>
+<div class="mandos">
+  <p id="pista" style="margin:0">Arrastra para girar. Pellizca o usa la rueda para acercarte.</p>
+  <nav class="vistas" aria-label="Vistas"><button data-vista="barrio">Playa y muelle</button><button data-vista="paseo">Paseo</button><button data-vista="rio">Desde el río</button><button data-vista="donana">Hacia Doñana</button><button data-vista="barra">Desembocadura</button><button data-vista="faro">Faro de Bonanza</button></nav>
+  <div class="hora" role="group" aria-label="Hora del día">
+    <button data-hora-boton="dia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>Día</button>
+    <button data-hora-boton="atardecer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6.5 15a5.5 5.5 0 0 1 11 0z" fill="currentColor"/><path d="M2.5 15h19M7 19h10M12 4.5v2.4M4.6 8l1.7 1.6M19.4 8l-1.7 1.6"/></svg>Atardecer</button>
+    <button data-hora-boton="noche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.6 8.6 0 0 1 9.4 4a8.6 8.6 0 1 0 10.6 10.6z" fill="currentColor"/></svg>Noche</button>
+  </div>
+</div>
+<dialog id="info">
+  <h2 tabindex="-1" autofocus>De dónde sale cada cosa</h2>
+  <p>La escena está montada sobre cartografía real, a escala y orientada al norte.</p>
+  <h3>Situado con datos reales</h3>
+  <ul><li>Suelo, playa y orilla: ortofoto PNOA del IGN. El agua está donde estaba en la foto.</li><li>Edificios: huella y número de plantas del IGN y OpenStreetMap.</li><li>Barcas fondeadas, muelle, barcazas, toldos y faro: en su posición de la ortofoto.</li><li>Relieve: modelo de elevaciones Terrain Tiles.</li></ul>
+  <h3>Aproximado</h3>
+  <ul><li>Fachadas, huecos, balcones y colores: en el estilo del barrio, no casa por casa.</li><li>Alturas donde no constaba el número de plantas, y la del faro (unos 21 m).</li><li>Forma de los barcos, palmeras del paseo marítimo, farolas y alumbrado.</li></ul>
+  <h3>Créditos</h3>
+  <p>PNOA cedido por © Instituto Geográfico Nacional de España, CC BY 4.0 (scne.es). Edificios y calles: © colaboradores de OpenStreetMap (ODbL) e IGN, a través de Overture Maps. Relieve: Terrain Tiles (Mapzen, AWS). Motor: three.js, MIT.</p>
+  <form method="dialog"><button class="ficha">Volver a la escena</button></form>
+</dialog>
+<div id="carga">Preparando el río…</div>
+<!--DATOS-->
+<!--APP-->
+</body>
+</html>
